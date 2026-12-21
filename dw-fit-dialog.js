@@ -138,6 +138,18 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
     };
   }
 
+  /**
+   * On open, attaches "renderRoot" element before the content is rendered, so content's elements are already connected in
+   * `firstUpdated()` & `updated()`.
+   */
+  update(changedProps) {
+    if (this.type === 'fit' && this.opened && changedProps.has('opened') && this._renderRootEl && !this._renderRootEl.parentNode) {
+      const parentEl = appendToElement ? appendToElement : document.body;
+      parentEl.appendChild(this._renderRootEl);
+    }
+    super.update(changedProps);
+  }
+
   updated(changedProps) {
     super.updated && super.updated(changedProps);
     this._hasHeader = !!this._headerTemplate;
@@ -195,7 +207,7 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
     }
 
     this.opened = false;
-    this.shadowRoot.appendChild(this._renderRootEl);
+    this._renderRootEl.remove();
   }
 
   /**

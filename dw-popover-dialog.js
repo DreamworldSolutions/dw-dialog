@@ -259,7 +259,7 @@ export const DwPopoverDialogMixin = (baseElement) => class DwPopoverDialog exten
       onHidden() {
         if (dialog.isConnected) {
           dialog.opened = false;
-          dialog.shadowRoot.appendChild(dialog._renderRootEl)
+          dialog._renderRootEl.remove();
           dialog._overlay && dialog._overlay.remove();
           dialog._sheet && dialog._sheet.remove();
           dialog.close();
