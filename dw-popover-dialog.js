@@ -4,7 +4,7 @@ import { LitElement, html, css } from '@dreamworld/pwa-helpers/lit.js';
 import { popoverStyle, externalStyle } from './popover-dialog-css.js';
 import tippy from 'tippy.js';
 import { DwCompositeBaseDialogMixin } from './dw-composite-base-dialog-mixin.js';
-import { forEach } from 'lodash-es';
+import { forEach, pull } from 'lodash-es';
 
 /**
  * 
@@ -259,14 +259,12 @@ export const DwPopoverDialogMixin = (baseElement) => class DwPopoverDialog exten
       onHidden() {
         if (dialog.isConnected) {
           dialog.opened = false;
-          dialog.shadowRoot.appendChild(dialog._renderRootEl)
+          dialog._renderRootEl.remove();
           dialog._overlay && dialog._overlay.remove();
           dialog._sheet && dialog._sheet.remove();
           dialog.close();
           dialog.__unlistenEvents();
-          if (window.__dwPopoverInstances && window.__dwPopoverInstances.length) {
-            window.__dwPopoverInstances.pop();
-          }
+          pull(window.__dwPopoverInstances, dialog);
           dialog._resizeObserver && dialog._resizeObserver.disconnect();
         }
       },
@@ -362,7 +360,7 @@ export const DwPopoverDialogMixin = (baseElement) => class DwPopoverDialog exten
       return;
     }
 
-    window.openedDwDialogsInstances.pop();
+    pull(window.openedDwDialogsInstances, this);
     let lastOpenedDialogsInstances = window.openedDwDialogsInstances[window.openedDwDialogsInstances.length - 1];
     if (lastOpenedDialogsInstances && lastOpenedDialogsInstances._mdcDialogInstance) {
       lastOpenedDialogsInstances._mdcDialogInstance.escapeKeyAction = lastOpenedDialogsInstances?.noCancelOnEscKey ? '' : 'close';
@@ -439,6 +437,11 @@ export const DwPopoverDialogMixin = (baseElement) => class DwPopoverDialog exten
         this.opened = false;
       }
       this.__unlistenEvents();
+
+      // Dialog can be removed from the DOM without closing it. Otherwise it's never garbage collected.
+      this._resizeObserver && this._resizeObserver.disconnect();
+      pull(window.__dwPopoverInstances, this);
+      pull(window.openedDwDialogsInstances, this);
     }
 
     super.disconnectedCallback();

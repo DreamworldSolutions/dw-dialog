@@ -3,7 +3,7 @@ import isEmpty from 'lodash-es/isEmpty';
 import findIndex from 'lodash-es/findIndex';
 import { fitDialogStyles } from './fit-dialog-styles.js';
 import { DwCompositeBaseDialogMixin } from './dw-composite-base-dialog-mixin.js';
-import { forEach } from 'lodash-es';
+import { forEach, pull } from 'lodash-es';
 
 let appendToElement;
 
@@ -138,6 +138,18 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
     };
   }
 
+  /**
+   * On open, attaches "renderRoot" element before the content is rendered, so content's elements are already connected in
+   * `firstUpdated()` & `updated()`.
+   */
+  update(changedProps) {
+    if (this.type === 'fit' && this.opened && changedProps.has('opened') && this._renderRootEl && !this._renderRootEl.parentNode) {
+      const parentEl = appendToElement ? appendToElement : document.body;
+      parentEl.appendChild(this._renderRootEl);
+    }
+    super.update(changedProps);
+  }
+
   updated(changedProps) {
     super.updated && super.updated(changedProps);
     this._hasHeader = !!this._headerTemplate;
@@ -159,6 +171,9 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
       if (index >= 0) {
         window.openedDwFitDialogsInstances.splice(index, 1);
       }
+
+      // Dialog can be removed from the DOM without closing it. Otherwise it's never garbage collected.
+      pull(window.openedDwDialogsInstances, this);
 
       this._restoreScroll();
 
@@ -195,7 +210,7 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
     }
 
     this.opened = false;
-    this.shadowRoot.appendChild(this._renderRootEl);
+    this._renderRootEl.remove();
   }
 
   /**
@@ -294,7 +309,7 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
 
     window.openedDwFitDialogsInstances.splice(window.openedDwFitDialogsInstances.length - 1, 1);
 
-    window.openedDwDialogsInstances.pop();
+    pull(window.openedDwDialogsInstances, this);
     let lastOpenedDialogsInstances = window.openedDwDialogsInstances[window.openedDwDialogsInstances.length - 1];
     if (lastOpenedDialogsInstances && lastOpenedDialogsInstances._mdcDialogInstance) {
       lastOpenedDialogsInstances._mdcDialogInstance.escapeKeyAction = lastOpenedDialogsInstances?.noCancelOnEscKey ? '' : 'close';
