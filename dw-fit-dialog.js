@@ -3,7 +3,7 @@ import isEmpty from 'lodash-es/isEmpty';
 import findIndex from 'lodash-es/findIndex';
 import { fitDialogStyles } from './fit-dialog-styles.js';
 import { DwCompositeBaseDialogMixin } from './dw-composite-base-dialog-mixin.js';
-import { forEach } from 'lodash-es';
+import { forEach, pull } from 'lodash-es';
 
 let appendToElement;
 
@@ -172,6 +172,9 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
         window.openedDwFitDialogsInstances.splice(index, 1);
       }
 
+      // Dialog can be removed from the DOM without closing it. Otherwise it's never garbage collected.
+      pull(window.openedDwDialogsInstances, this);
+
       this._restoreScroll();
 
       this.renderRootEl && this.renderRootEl.remove();
@@ -306,7 +309,7 @@ export const DwFitDialogMixin = (baseElement) => class DwFitDialog extends DwCom
 
     window.openedDwFitDialogsInstances.splice(window.openedDwFitDialogsInstances.length - 1, 1);
 
-    window.openedDwDialogsInstances.pop();
+    pull(window.openedDwDialogsInstances, this);
     let lastOpenedDialogsInstances = window.openedDwDialogsInstances[window.openedDwDialogsInstances.length - 1];
     if (lastOpenedDialogsInstances && lastOpenedDialogsInstances._mdcDialogInstance) {
       lastOpenedDialogsInstances._mdcDialogInstance.escapeKeyAction = lastOpenedDialogsInstances?.noCancelOnEscKey ? '' : 'close';

@@ -3,7 +3,7 @@
 import { LitElement, html } from '@dreamworld/pwa-helpers/lit.js';
 import { MDCDialog } from './component';
 import { ModalDialogStyles } from './mwc-dialog-css';
-import { forEach } from 'lodash-es';
+import { forEach, pull } from 'lodash-es';
 
 export const DwModalDialogMixin = (baseElement) => class DwModalDialog extends baseElement {
   static get styles() {
@@ -171,7 +171,7 @@ export const DwModalDialogMixin = (baseElement) => class DwModalDialog extends b
       this._unlistenEvents();
 
       if (this._mdcDialogInstance) {
-        window.openedDwDialogsInstances.pop();
+        pull(window.openedDwDialogsInstances, this);
         let lastOpenedDialogsInstances = window.openedDwDialogsInstances[window.openedDwDialogsInstances.length - 1];
         if (lastOpenedDialogsInstances && lastOpenedDialogsInstances._mdcDialogInstance) {
           lastOpenedDialogsInstances._mdcDialogInstance.escapeKeyAction = lastOpenedDialogsInstances?.noCancelOnEscKey ? '' : 'close';
@@ -401,7 +401,7 @@ export const DwModalDialogMixin = (baseElement) => class DwModalDialog extends b
     this.dispatchEvent(event);
     this._unlistenEvents();
 
-    window.openedDwDialogsInstances.pop();
+    pull(window.openedDwDialogsInstances, this);
     let lastOpenedDialogsInstances = window.openedDwDialogsInstances[window.openedDwDialogsInstances.length - 1];
     if (lastOpenedDialogsInstances && lastOpenedDialogsInstances._mdcDialogInstance) {
       lastOpenedDialogsInstances._mdcDialogInstance.escapeKeyAction = lastOpenedDialogsInstances?.noCancelOnEscKey ? '' : 'close';
